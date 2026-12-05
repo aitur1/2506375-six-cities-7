@@ -7,16 +7,20 @@ export interface Offer {
   isPremium: boolean;
   isFavorite: boolean;
   rating: number;
-  bedrooms: number;
-  maxAdults: number;
-  goods: string[];
-  description: string;
-  host: {
+
+  bedrooms?: number;
+  maxAdults?: number;
+  goods?: string[];
+  description?: string;
+
+  host?: {
     name: string;
     avatarUrl: string;
     isPro: boolean;
   };
-  images: string[];
+
+  images?: string[];
+
   city: {
     name: string;
     location: {
@@ -25,6 +29,7 @@ export interface Offer {
       zoom: number;
     };
   };
+
   location: {
     latitude: number;
     longitude: number;
