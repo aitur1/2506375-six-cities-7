@@ -1,5 +1,6 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 
 import MainPage from '../../pages/main-page/main-page';
 import LoginPage from '../../pages/login-page/login-page';
@@ -8,28 +9,52 @@ import OfferPage from '../../pages/offer-page/offer-page';
 import NotFoundPage from '../../pages/not-found-page/not-found-page';
 
 import PrivateRoute from '../private-route/private-route';
-import { RootState } from '../../store';
+
+import { RootState, AppDispatch } from '../../store';
+import { checkAuth } from '../../store/action';
+import { AuthorizationStatus } from '../../types/authorization-status';
 
 const App = () => {
+  const dispatch = useDispatch<AppDispatch>();
+
   const offers = useSelector((state: RootState) => state.offers);
+
+  const authorizationStatus = useSelector(
+    (state: RootState) => state.authorizationStatus
+  );
+
+  useEffect(() => {
+    dispatch(checkAuth());
+  }, [dispatch]);
 
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<MainPage />} />
-        <Route path="/login" element={<LoginPage />} />
+
+        <Route
+          path="/login"
+          element={
+            authorizationStatus === AuthorizationStatus.Auth
+              ? <Navigate to="/" replace />
+              : <LoginPage />
+          }
+        />
+
         <Route
           path="/favorites"
           element={
-            <PrivateRoute isAuthorized={false}>
+            <PrivateRoute>
               <FavoritesPage offers={offers} />
             </PrivateRoute>
           }
         />
+
         <Route
           path="/offer/:id"
           element={<OfferPage offers={offers} />}
         />
+
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>

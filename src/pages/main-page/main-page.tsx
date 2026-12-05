@@ -1,4 +1,5 @@
 
+import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -9,10 +10,11 @@ import Spinner from '../../components/spinner/spinner';
 
 import { Offer } from '../../types/offer';
 import { City } from '../../types/city';
+import { AuthorizationStatus } from '../../types/authorization-status';
 
 import cities from '../../mocks/cities';
 
-import { changeCity, fetchOffers } from '../../store/action';
+import { changeCity, fetchOffers, logout } from '../../store/action';
 import { AppDispatch, RootState } from '../../store';
 
 const MainPage = () => {
@@ -28,6 +30,14 @@ const MainPage = () => {
     (state: RootState) => state.status
   );
 
+  const authorizationStatus = useSelector(
+    (state: RootState) => state.authorizationStatus
+  );
+
+  const userInfo = useSelector(
+    (state: RootState) => state.userInfo
+  );
+
   const [activeOffer, setActiveOffer] = useState<Offer | null>(null);
 
   useEffect(() => {
@@ -41,6 +51,10 @@ const MainPage = () => {
   const handleCityClick = (selectedCity: City) => {
     dispatch(changeCity(selectedCity));
     setActiveOffer(null);
+  };
+
+  const handleLogout = () => {
+    dispatch(logout());
   };
 
   let offersContent;
@@ -84,13 +98,62 @@ const MainPage = () => {
     );
   }
 
+  let userNavigation;
+
+  if (
+    authorizationStatus === AuthorizationStatus.Auth &&
+    userInfo
+  ) {
+    userNavigation = (
+      <>
+        <li className="header__nav-item">
+          <Link className="header__nav-link" to="/favorites">
+            <div className="header__avatar-wrapper user__avatar-wrapper">
+              <img
+                className="user__avatar"
+                src={userInfo.avatarUrl}
+                alt="User avatar"
+                width="20"
+                height="20"
+              />
+            </div>
+            <span className="header__user-name">
+              {userInfo.email}
+            </span>
+          </Link>
+        </li>
+
+        <li className="header__nav-item">
+          <button
+            className="header__nav-link header__signout button"
+            type="button"
+            onClick={handleLogout}
+          >
+            Sign out
+          </button>
+        </li>
+      </>
+    );
+  } else if (authorizationStatus === AuthorizationStatus.NoAuth) {
+    userNavigation = (
+      <li className="header__nav-item">
+        <Link className="header__nav-link header__login" to="/login">
+          Sign in
+        </Link>
+      </li>
+    );
+  }
+
   return (
     <div className="page page--gray page--main">
       <header className="header">
         <div className="container">
           <div className="header__wrapper">
             <div className="header__left">
-              <a className="header__logo-link header__logo-link--active" href="#">
+              <Link
+                className="header__logo-link header__logo-link--active"
+                to="/"
+              >
                 <img
                   className="header__logo"
                   src="/img/logo.svg"
@@ -98,8 +161,14 @@ const MainPage = () => {
                   width="81"
                   height="41"
                 />
-              </a>
+              </Link>
             </div>
+
+            <nav className="header__nav">
+              <ul className="header__nav-list">
+                {userNavigation}
+              </ul>
+            </nav>
           </div>
         </div>
       </header>
