@@ -38,7 +38,7 @@ const OfferPage = ({ offers }: OfferPageProps) => {
 
               <p className="offer__type">{offer.type}</p>
 
-              <p>{offer.description}</p>
+              {offer.description && <p>{offer.description}</p>}
 
               <section className="offer__reviews reviews">
                 <h2 className="reviews__title">

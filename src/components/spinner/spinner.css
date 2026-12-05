@@ -1,0 +1,28 @@
+.spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  width: 100%;
+}
+
+.spinner__circle {
+  width: 48px;
+  height: 48px;
+  border: 5px solid #e5e5e5;
+  border-top-color: #4481c3;
+  border-radius: 50%;
+  animation: spinner-rotate 0.8s linear infinite;
+}
+
+.spinner__text {
+  margin-top: 16px;
+  font-size: 16px;
+}
+
+@keyframes spinner-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
