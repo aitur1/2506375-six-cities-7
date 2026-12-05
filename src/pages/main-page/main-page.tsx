@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import OffersList from '../../components/offers-list/offers-list';
 import Map from '../../components/map/map';
+import CitiesList from '../../components/cities-list/cities-list';
 
 import { Offer } from '../../types/offer';
 import { City } from '../../types/city';
@@ -17,23 +18,22 @@ const MainPage = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   const city = useSelector((state: RootState) => state.city);
-  const offers = useSelector((state: RootState) => state.offers);
+  const allOffersFromStore = useSelector(
+    (state: RootState) => state.offers
+  );
 
   const [activeOffer, setActiveOffer] = useState<Offer | null>(null);
 
-  const handleCityClick = (
-    event: React.MouseEvent<HTMLAnchorElement>,
-    selectedCity: City
-  ) => {
-    event.preventDefault();
+  useEffect(() => {
+    dispatch(loadOffers(allOffers));
+  }, [dispatch]);
 
+  const offers = allOffersFromStore.filter(
+    (offer) => offer.city.name === city.name
+  );
+
+  const handleCityClick = (selectedCity: City) => {
     dispatch(changeCity(selectedCity));
-
-    const filteredOffers = allOffers.filter(
-      (offer) => offer.city.name === selectedCity.name
-    );
-
-    dispatch(loadOffers(filteredOffers));
     setActiveOffer(null);
   };
 
@@ -61,22 +61,11 @@ const MainPage = () => {
         <h1 className="visually-hidden">Cities</h1>
 
         <div className="tabs">
-          <section className="locations container">
-            <ul className="locations__list tabs__list">
-              {cities.map((item) => (
-                <li className="locations__item" key={item.name}>
-                  <a
-                    className={`locations__item-link tabs__item ${item.name === city.name ? 'tabs__item--active' : ''
-                    }`}
-                    href="#"
-                    onClick={(event) => handleCityClick(event, item)}
-                  >
-                    <span>{item.name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <CitiesList
+            cities={cities}
+            selectedCity={city}
+            onCityClick={handleCityClick}
+          />
         </div>
 
         <div className="cities">
@@ -96,7 +85,9 @@ const MainPage = () => {
               ) : (
                 <div className="cities__no-places">
                   <div className="cities__status-wrapper tabs__content">
-                    <b className="cities__status">No places to stay available</b>
+                    <b className="cities__status">
+                      No places to stay available
+                    </b>
                     <p className="cities__status-description">
                       We could not find any accommodation in {city.name}
                     </p>

@@ -1,7 +1,7 @@
-﻿import { createReducer } from '@reduxjs/toolkit';
+import { createReducer } from '@reduxjs/toolkit';
+
 import { changeCity, loadOffers } from './action';
 import cities from '../mocks/cities';
-import offers from '../mocks/offers';
 import { City } from '../types/city';
 import { Offer } from '../types/offer';
 
@@ -12,7 +12,7 @@ interface State {
 
 const initialState: State = {
   city: cities[0],
-  offers: offers.filter((offer) => offer.city.name === cities[0].name)
+  offers: []
 };
 
 const offersData = createReducer(initialState, (builder) => {
