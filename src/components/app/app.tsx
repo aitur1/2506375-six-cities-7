@@ -17,10 +17,10 @@ import { AuthorizationStatus } from '../../types/authorization-status';
 const App = () => {
   const dispatch = useDispatch<AppDispatch>();
 
-  const offers = useSelector((state: RootState) => state.offers);
+  const offers = useSelector((state: RootState) => state.data.offers);
 
   const authorizationStatus = useSelector(
-    (state: RootState) => state.authorizationStatus
+    (state: RootState) => state.user.authorizationStatus
   );
 
   useEffect(() => {

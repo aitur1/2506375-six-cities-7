@@ -1,3 +1,6 @@
+
+import { memo } from 'react';
+
 import OfferCard from '../offer-card/offer-card';
 import { Offer } from '../../types/offer';
 
@@ -18,11 +21,10 @@ const OffersList = ({
         key={offer.id}
         offer={offer}
         isFavoritePage={isFavoritePage}
-        onMouseEnter={() => onActiveOfferChange?.(offer)}
-        onMouseLeave={() => onActiveOfferChange?.(null)}
+        onActiveOfferChange={onActiveOfferChange}
       />
     ))}
   </>
 );
 
-export default OffersList;
+export default memo(OffersList);

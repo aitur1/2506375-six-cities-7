@@ -1,12 +1,13 @@
+
 import { configureStore } from '@reduxjs/toolkit';
 
-import offersData from './reducer';
+import rootReducer from './reducer';
 import createAPI from '../services/api';
 
 const api = createAPI();
 
 const store = configureStore({
-  reducer: offersData,
+  reducer: rootReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       thunk: {

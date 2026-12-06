@@ -1,6 +1,6 @@
 
 import { Link } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import OffersList from '../../components/offers-list/offers-list';
@@ -17,25 +17,23 @@ import cities from '../../mocks/cities';
 import { changeCity, fetchOffers, logout } from '../../store/action';
 import { AppDispatch, RootState } from '../../store';
 
+import { selectOffersByCity } from '../../store/selectors';
+
 const MainPage = () => {
   const dispatch = useDispatch<AppDispatch>();
 
-  const city = useSelector((state: RootState) => state.city);
-
-  const allOffersFromStore = useSelector(
-    (state: RootState) => state.offers
-  );
+  const city = useSelector((state: RootState) => state.app.city);
 
   const status = useSelector(
-    (state: RootState) => state.status
+    (state: RootState) => state.data.status
   );
 
   const authorizationStatus = useSelector(
-    (state: RootState) => state.authorizationStatus
+    (state: RootState) => state.user.authorizationStatus
   );
 
   const userInfo = useSelector(
-    (state: RootState) => state.userInfo
+    (state: RootState) => state.user.userInfo
   );
 
   const [activeOffer, setActiveOffer] = useState<Offer | null>(null);
@@ -44,18 +42,16 @@ const MainPage = () => {
     dispatch(fetchOffers());
   }, [dispatch]);
 
-  const offers = allOffersFromStore.filter(
-    (offer) => offer.city.name === city.name
-  );
+  const offers = useSelector(selectOffersByCity);
 
-  const handleCityClick = (selectedCity: City) => {
+  const handleCityClick = useCallback((selectedCity: City) => {
     dispatch(changeCity(selectedCity));
     setActiveOffer(null);
-  };
+  }, [dispatch]);
 
-  const handleLogout = () => {
+  const handleLogout = useCallback(() => {
     dispatch(logout());
-  };
+  }, [dispatch]);
 
   let offersContent;
 

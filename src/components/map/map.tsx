@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+
+import { memo, useEffect, useRef } from 'react';
 import * as L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -26,8 +27,13 @@ const activeIcon = L.icon({
 const Map = ({ offers, activeOffer, city }: MapProps) => {
   const mapElementRef = useRef<HTMLDivElement | null>(null);
   const markerLayerRef = useRef<L.LayerGroup | null>(null);
+  const markersRef = useRef<globalThis.Map<string, L.Marker>>(
+    new globalThis.Map<string, L.Marker>()
+  );
 
   useEffect(() => {
+    const markers = markersRef.current;
+
     if (!mapElementRef.current) {
       return;
     }
@@ -49,30 +55,43 @@ const Map = ({ offers, activeOffer, city }: MapProps) => {
     return () => {
       map.remove();
       markerLayerRef.current = null;
+      markers.clear();
     };
   }, [city]);
 
   useEffect(() => {
-    if (!markerLayerRef.current) {
+    const markerLayer = markerLayerRef.current;
+
+    if (!markerLayer) {
       return;
     }
 
-    markerLayerRef.current.clearLayers();
+    markerLayer.clearLayers();
+    markersRef.current.clear();
 
     offers.forEach((offer) => {
-      const isActive = activeOffer?.id === offer.id;
-
-      L.marker(
+      const marker = L.marker(
         [
           offer.location.latitude,
           offer.location.longitude
         ],
         {
-          icon: isActive ? activeIcon : defaultIcon
+          icon: defaultIcon
         }
-      ).addTo(markerLayerRef.current as L.LayerGroup);
+      );
+
+      marker.addTo(markerLayer);
+      markersRef.current.set(offer.id, marker);
     });
-  }, [offers, activeOffer]);
+  }, [offers]);
+
+  useEffect(() => {
+    markersRef.current.forEach((marker, offerId) => {
+      marker.setIcon(
+        activeOffer?.id === offerId ? activeIcon : defaultIcon
+      );
+    });
+  }, [activeOffer, offers]);
 
   return (
     <div
@@ -82,4 +101,6 @@ const Map = ({ offers, activeOffer, city }: MapProps) => {
   );
 };
 
-export default Map;
+const MemoizedMap = memo(Map);
+
+export default MemoizedMap;

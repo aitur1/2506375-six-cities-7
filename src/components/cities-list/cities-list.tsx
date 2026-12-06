@@ -1,3 +1,6 @@
+
+import { memo } from 'react';
+
 import { City } from '../../types/city';
 
 interface CitiesListProps {
@@ -32,4 +35,4 @@ const CitiesList = ({
   </section>
 );
 
-export default CitiesList;
+export default memo(CitiesList);

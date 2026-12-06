@@ -15,7 +15,9 @@ export const fetchOffers = createAsyncThunk<
   {
     extra: AxiosInstance;
     state: {
-      status: 'idle' | 'loading' | 'succeeded' | 'failed';
+      data: {
+        status: 'idle' | 'loading' | 'succeeded' | 'failed';
+      };
     };
   }
 >(
@@ -27,7 +29,7 @@ export const fetchOffers = createAsyncThunk<
   },
   {
     condition: (_arg, { getState }) =>
-      getState().status === 'idle'
+      getState().data.status === 'idle'
   }
 );
 

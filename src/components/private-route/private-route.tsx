@@ -11,7 +11,7 @@ interface PrivateRouteProps {
 
 const PrivateRoute = ({ children }: PrivateRouteProps) => {
   const authorizationStatus = useSelector(
-    (state: RootState) => state.authorizationStatus
+    (state: RootState) => state.user.authorizationStatus
   );
 
   if (authorizationStatus === AuthorizationStatus.Unknown) {
