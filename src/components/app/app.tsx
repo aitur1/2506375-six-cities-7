@@ -1,3 +1,4 @@
+
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,13 +12,14 @@ import NotFoundPage from '../../pages/not-found-page/not-found-page';
 import PrivateRoute from '../private-route/private-route';
 
 import { RootState, AppDispatch } from '../../store';
-import { checkAuth } from '../../store/action';
+import { checkAuth, fetchOffers } from '../../store/action';
 import { AuthorizationStatus } from '../../types/authorization-status';
 
 const App = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   const offers = useSelector((state: RootState) => state.data.offers);
+  const offersStatus = useSelector((state: RootState) => state.data.status);
 
   const authorizationStatus = useSelector(
     (state: RootState) => state.user.authorizationStatus
@@ -25,6 +27,7 @@ const App = () => {
 
   useEffect(() => {
     dispatch(checkAuth());
+    dispatch(fetchOffers());
   }, [dispatch]);
 
   return (
@@ -52,7 +55,12 @@ const App = () => {
 
         <Route
           path="/offer/:id"
-          element={<OfferPage offers={offers} />}
+          element={
+            <OfferPage
+              offers={offers}
+              status={offersStatus}
+            />
+          }
         />
 
         <Route path="*" element={<NotFoundPage />} />

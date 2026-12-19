@@ -1,6 +1,6 @@
 
 import { Link } from 'react-router-dom';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import OffersList from '../../components/offers-list/offers-list';
@@ -14,7 +14,7 @@ import { AuthorizationStatus } from '../../types/authorization-status';
 
 import cities from '../../mocks/cities';
 
-import { changeCity, fetchOffers, logout } from '../../store/action';
+import { changeCity, logout } from '../../store/action';
 import { AppDispatch, RootState } from '../../store';
 
 import { selectOffersByCity } from '../../store/selectors';
@@ -37,10 +37,6 @@ const MainPage = () => {
   );
 
   const [activeOffer, setActiveOffer] = useState<Offer | null>(null);
-
-  useEffect(() => {
-    dispatch(fetchOffers());
-  }, [dispatch]);
 
   const offers = useSelector(selectOffersByCity);
 
