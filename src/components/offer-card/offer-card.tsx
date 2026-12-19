@@ -1,5 +1,4 @@
-
-import { memo, useCallback } from 'react';
+﻿import { memo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Offer } from '../../types/offer';
@@ -7,12 +6,14 @@ import { Offer } from '../../types/offer';
 interface OfferCardProps {
   offer: Offer;
   isFavoritePage?: boolean;
+  isNearby?: boolean;
   onActiveOfferChange?: (offer: Offer | null) => void;
 }
 
 const OfferCard = ({
   offer,
   isFavoritePage = false,
+  isNearby = false,
   onActiveOfferChange
 }: OfferCardProps) => {
   const handleMouseEnter = useCallback(() => {
@@ -23,9 +24,20 @@ const OfferCard = ({
     onActiveOfferChange?.(null);
   }, [onActiveOfferChange]);
 
+  let cardClassName = 'cities__card';
+  let imageWrapperClassName = 'cities__image-wrapper';
+
+  if (isFavoritePage) {
+    cardClassName = 'favorites__card';
+    imageWrapperClassName = 'favorites__image-wrapper';
+  } else if (isNearby) {
+    cardClassName = 'near-places__card';
+    imageWrapperClassName = 'near-places__image-wrapper';
+  }
+
   return (
     <article
-      className={`${isFavoritePage ? 'favorites__card' : 'cities__card'} place-card`}
+      className={`${cardClassName} place-card`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
@@ -35,7 +47,7 @@ const OfferCard = ({
         </div>
       )}
 
-      <div className={`${isFavoritePage ? 'favorites__image-wrapper' : 'cities__image-wrapper'} place-card__image-wrapper`}>
+      <div className={`${imageWrapperClassName} place-card__image-wrapper`}>
         <Link to={`/offer/${offer.id}`}>
           <img
             className="place-card__image"
