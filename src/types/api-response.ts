@@ -1,0 +1,4 @@
+export interface ApiResponse<T> {
+  value: T;
+  Count: number;
+}

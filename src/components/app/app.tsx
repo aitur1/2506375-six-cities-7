@@ -19,7 +19,6 @@ const App = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   const offers = useSelector((state: RootState) => state.data.offers);
-  const offersStatus = useSelector((state: RootState) => state.data.status);
 
   const authorizationStatus = useSelector(
     (state: RootState) => state.user.authorizationStatus
@@ -53,15 +52,8 @@ const App = () => {
           }
         />
 
-        <Route
-          path="/offer/:id"
-          element={
-            <OfferPage
-              offers={offers}
-              status={offersStatus}
-            />
-          }
-        />
+        <Route path="/offer/:id" element={<OfferPage />} />
+        <Route path="/404" element={<NotFoundPage />} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
