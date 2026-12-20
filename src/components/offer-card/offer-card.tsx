@@ -1,7 +1,12 @@
-﻿import { memo, useCallback } from 'react';
-import { Link } from 'react-router-dom';
+
+import { memo, useCallback } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 
 import { Offer } from '../../types/offer';
+import { RootState, AppDispatch } from '../../store';
+import { changeFavoriteStatus } from '../../store/action';
+import { AuthorizationStatus } from '../../types/authorization-status';
 
 interface OfferCardProps {
   offer: Offer;
@@ -16,6 +21,13 @@ const OfferCard = ({
   isNearby = false,
   onActiveOfferChange
 }: OfferCardProps) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+
+  const authorizationStatus = useSelector(
+    (state: RootState) => state.user.authorizationStatus
+  );
+
   const handleMouseEnter = useCallback(() => {
     onActiveOfferChange?.(offer);
   }, [offer, onActiveOfferChange]);
@@ -23,6 +35,18 @@ const OfferCard = ({
   const handleMouseLeave = useCallback(() => {
     onActiveOfferChange?.(null);
   }, [onActiveOfferChange]);
+
+  const handleFavoriteButtonClick = () => {
+    if (authorizationStatus !== AuthorizationStatus.Auth) {
+      navigate('/login');
+      return;
+    }
+
+    dispatch(changeFavoriteStatus({
+      offerId: offer.id,
+      status: offer.isFavorite ? 0 : 1
+    }));
+  };
 
   let cardClassName = 'cities__card';
   let imageWrapperClassName = 'cities__image-wrapper';
@@ -71,13 +95,16 @@ const OfferCard = ({
           </div>
 
           <button
-            className="place-card__bookmark-button button"
+            className={`place-card__bookmark-button button${offer.isFavorite ? ' place-card__bookmark-button--active' : ''}`}
             type="button"
+            onClick={handleFavoriteButtonClick}
           >
             <svg className="place-card__bookmark-icon" width="18" height="19">
               <use xlinkHref="#icon-bookmark"></use>
             </svg>
-            <span className="visually-hidden">To bookmarks</span>
+            <span className="visually-hidden">
+              {offer.isFavorite ? 'In bookmarks' : 'To bookmarks'}
+            </span>
           </button>
         </div>
 

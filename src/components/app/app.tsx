@@ -12,13 +12,15 @@ import NotFoundPage from '../../pages/not-found-page/not-found-page';
 import PrivateRoute from '../private-route/private-route';
 
 import { RootState, AppDispatch } from '../../store';
-import { checkAuth, fetchOffers } from '../../store/action';
+import {
+  checkAuth,
+  fetchOffers,
+  fetchFavoriteOffers
+} from '../../store/action';
 import { AuthorizationStatus } from '../../types/authorization-status';
 
 const App = () => {
   const dispatch = useDispatch<AppDispatch>();
-
-  const offers = useSelector((state: RootState) => state.data.offers);
 
   const authorizationStatus = useSelector(
     (state: RootState) => state.user.authorizationStatus
@@ -28,6 +30,12 @@ const App = () => {
     dispatch(checkAuth());
     dispatch(fetchOffers());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (authorizationStatus === AuthorizationStatus.Auth) {
+      dispatch(fetchFavoriteOffers());
+    }
+  }, [authorizationStatus, dispatch]);
 
   return (
     <BrowserRouter>
@@ -47,7 +55,7 @@ const App = () => {
           path="/favorites"
           element={
             <PrivateRoute>
-              <FavoritesPage offers={offers} />
+              <FavoritesPage />
             </PrivateRoute>
           }
         />

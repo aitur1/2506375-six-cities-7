@@ -1,10 +1,10 @@
+
 import { createAction, createAsyncThunk } from '@reduxjs/toolkit';
 import { AxiosInstance } from 'axios';
 
 import { City } from '../types/city';
 import { Offer } from '../types/offer';
 import { AuthData, AuthInfo } from '../types/auth-info';
-
 import { Review, ReviewSendingData } from '../types/review';
 import { ApiResponse } from '../types/api-response';
 
@@ -33,6 +33,41 @@ export const fetchOffers = createAsyncThunk<
   {
     condition: (_arg, { getState }) =>
       getState().data.status === 'idle'
+  }
+);
+
+export const fetchFavoriteOffers = createAsyncThunk<
+  Offer[],
+  void,
+  {
+    extra: AxiosInstance;
+  }
+>(
+  'data/fetchFavoriteOffers',
+  async (_arg, { extra: api }) => {
+    const { data } = await api.get<Offer[]>('/favorite');
+
+    return data;
+  }
+);
+
+export const changeFavoriteStatus = createAsyncThunk<
+  Offer,
+  {
+    offerId: string;
+    status: 0 | 1;
+  },
+  {
+    extra: AxiosInstance;
+  }
+>(
+  'data/changeFavoriteStatus',
+  async ({ offerId, status }, { extra: api }) => {
+    const { data } = await api.post<Offer>(
+      `/favorite/${offerId}/${status}`
+    );
+
+    return data;
   }
 );
 

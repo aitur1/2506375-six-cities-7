@@ -20,6 +20,8 @@ import { AppDispatch, RootState } from '../../store';
 import { selectOffersByCity } from '../../store/selectors';
 import Sorting, { SortType } from '../../components/sorting/sorting';
 
+import MainEmptyPage from '../main-empty-page/main-empty-page';
+
 const MainPage = () => {
   const dispatch = useDispatch<AppDispatch>();
 
@@ -35,6 +37,10 @@ const MainPage = () => {
 
   const userInfo = useSelector(
     (state: RootState) => state.user.userInfo
+  );
+
+  const favoriteOffersCount = useSelector(
+    (state: RootState) => state.data.favoriteOffers.length
   );
 
   const [activeOffer, setActiveOffer] = useState<Offer | null>(null);
@@ -97,19 +103,6 @@ const MainPage = () => {
         />
       </div>
     );
-  } else {
-    offersContent = (
-      <div className="cities__no-places">
-        <div className="cities__status-wrapper tabs__content">
-          <b className="cities__status">
-            No places to stay available
-          </b>
-          <p className="cities__status-description">
-            We could not find any accommodation in {city.name}
-          </p>
-        </div>
-      </div>
-    );
   }
 
   let userNavigation;
@@ -133,6 +126,9 @@ const MainPage = () => {
             </div>
             <span className="header__user-name">
               {userInfo.email}
+            </span>
+            <span className="header__favorite-count">
+              {favoriteOffersCount}
             </span>
           </Link>
         </li>
@@ -159,7 +155,7 @@ const MainPage = () => {
   }
 
   return (
-    <div className="page page--gray page--main">
+    <div className={`page page--gray page--main${status === 'succeeded' && offers.length === 0 ? ' page--main-empty' : ''}`}>
       <header className="header">
         <div className="container">
           <div className="header__wrapper">
@@ -199,33 +195,38 @@ const MainPage = () => {
         </div>
 
         <div className="cities">
-          <div className="cities__places-container container">
-            <section className="cities__places places">
-              {status === 'succeeded' && (
-                <b className="places__found">
-                  {offers.length} places to stay in {city.name}
-                </b>
-              )}
-              {status === 'succeeded' && offers.length > 0 && (
-                <Sorting
-                  currentSort={currentSort}
-                  onSortChange={setCurrentSort}
-                />
-              )}
+          {status === 'succeeded' && offers.length === 0 ? (
+            <MainEmptyPage cityName={city.name} />
+          ) : (
+            <div className="cities__places-container container">
+              <section className="cities__places places">
+                {status === 'succeeded' && (
+                  <b className="places__found">
+                    {offers.length} places to stay in {city.name}
+                  </b>
+                )}
 
-              {offersContent}
-            </section>
+                {status === 'succeeded' && offers.length > 0 && (
+                  <Sorting
+                    currentSort={currentSort}
+                    onSortChange={setCurrentSort}
+                  />
+                )}
 
-            <div className="cities__right-section">
-              <section className="cities__map map">
-                <Map
-                  offers={offers}
-                  activeOffer={activeOffer}
-                  city={city}
-                />
+                {offersContent}
               </section>
+
+              <div className="cities__right-section">
+                <section className="cities__map map">
+                  <Map
+                    offers={offers}
+                    activeOffer={activeOffer}
+                    city={city}
+                  />
+                </section>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </main>
     </div>
