@@ -1,6 +1,6 @@
 
 import { Link } from 'react-router-dom';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import OffersList from '../../components/offers-list/offers-list';
@@ -18,6 +18,7 @@ import { changeCity, logout } from '../../store/action';
 import { AppDispatch, RootState } from '../../store';
 
 import { selectOffersByCity } from '../../store/selectors';
+import Sorting, { SortType } from '../../components/sorting/sorting';
 
 const MainPage = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -39,6 +40,27 @@ const MainPage = () => {
   const [activeOffer, setActiveOffer] = useState<Offer | null>(null);
 
   const offers = useSelector(selectOffersByCity);
+
+  const [currentSort, setCurrentSort] = useState<SortType>('Popular');
+
+  const sortedOffers = useMemo(() => {
+    const offersToSort = [...offers];
+
+    switch (currentSort) {
+      case 'Price: low to high':
+        return offersToSort.sort((a, b) => a.price - b.price);
+
+      case 'Price: high to low':
+        return offersToSort.sort((a, b) => b.price - a.price);
+
+      case 'Top rated first':
+        return offersToSort.sort((a, b) => b.rating - a.rating);
+
+      case 'Popular':
+      default:
+        return offersToSort;
+    }
+  }, [offers, currentSort]);
 
   const handleCityClick = useCallback((selectedCity: City) => {
     dispatch(changeCity(selectedCity));
@@ -70,7 +92,7 @@ const MainPage = () => {
     offersContent = (
       <div className="cities__places-list places__list tabs__content">
         <OffersList
-          offers={offers}
+          offers={sortedOffers}
           onActiveOfferChange={setActiveOffer}
         />
       </div>
@@ -183,6 +205,12 @@ const MainPage = () => {
                 <b className="places__found">
                   {offers.length} places to stay in {city.name}
                 </b>
+              )}
+              {status === 'succeeded' && offers.length > 0 && (
+                <Sorting
+                  currentSort={currentSort}
+                  onSortChange={setCurrentSort}
+                />
               )}
 
               {offersContent}
