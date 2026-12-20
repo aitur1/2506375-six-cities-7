@@ -6,7 +6,10 @@ import {
   fetchOffer,
   fetchNearbyOffers,
   fetchReviews,
-  sendReview
+  sendReview,
+  fetchFavoriteOffers,
+  changeFavoriteStatus,
+  logout
 } from './action';
 
 import { Offer } from '../types/offer';
@@ -15,6 +18,9 @@ import { Review } from '../types/review';
 interface DataState {
   offers: Offer[];
   status: 'idle' | 'loading' | 'succeeded' | 'failed';
+
+  favoriteOffers: Offer[];
+  favoriteOffersStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
 
   offer: Offer | null;
   offerStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
@@ -33,6 +39,9 @@ const initialState: DataState = {
   offers: [],
   status: 'idle',
 
+  favoriteOffers: [],
+  favoriteOffersStatus: 'idle',
+
   offer: null,
   offerStatus: 'idle',
   offerNotFound: false,
@@ -46,17 +55,105 @@ const initialState: DataState = {
   isReviewSending: false
 };
 
+const updateFavoriteOffer = (offers: Offer[], updatedOffer: Offer) =>
+  offers.map((offer) =>
+    offer.id === updatedOffer.id ? updatedOffer : offer
+  );
+
 const dataReducer = createReducer(initialState, (builder) => {
   builder
     .addCase(fetchOffers.pending, (state) => {
       state.status = 'loading';
     })
     .addCase(fetchOffers.fulfilled, (state, action) => {
-      state.offers = action.payload;
+      state.offers = action.payload.map((offer) => ({
+        ...offer,
+        isFavorite: state.favoriteOffers.some(
+          (favoriteOffer) => favoriteOffer.id === offer.id
+        ) || offer.isFavorite
+      }));
       state.status = 'succeeded';
     })
     .addCase(fetchOffers.rejected, (state) => {
       state.status = 'failed';
+    })
+
+    .addCase(fetchFavoriteOffers.pending, (state) => {
+      state.favoriteOffersStatus = 'loading';
+    })
+    .addCase(fetchFavoriteOffers.fulfilled, (state, action) => {
+      state.favoriteOffers = action.payload;
+      state.favoriteOffersStatus = 'succeeded';
+
+      state.offers = state.offers.map((offer) => ({
+        ...offer,
+        isFavorite: action.payload.some(
+          (favoriteOffer) => favoriteOffer.id === offer.id
+        )
+      }));
+
+      if (state.offer) {
+        state.offer.isFavorite = action.payload.some(
+          (favoriteOffer) => favoriteOffer.id === state.offer?.id
+        );
+      }
+
+      state.nearbyOffers = state.nearbyOffers.map((offer) => ({
+        ...offer,
+        isFavorite: action.payload.some(
+          (favoriteOffer) => favoriteOffer.id === offer.id
+        )
+      }));
+    })
+    .addCase(fetchFavoriteOffers.rejected, (state) => {
+      state.favoriteOffersStatus = 'failed';
+    })
+
+    .addCase(logout.fulfilled, (state) => {
+      state.favoriteOffers = [];
+      state.favoriteOffersStatus = 'idle';
+
+      state.offers = state.offers.map((offer) => ({
+        ...offer,
+        isFavorite: false
+      }));
+
+      if (state.offer) {
+        state.offer.isFavorite = false;
+      }
+
+      state.nearbyOffers = state.nearbyOffers.map((offer) => ({
+        ...offer,
+        isFavorite: false
+      }));
+    })
+
+    .addCase(changeFavoriteStatus.fulfilled, (state, action) => {
+      const updatedOffer = action.payload;
+
+      state.offers = updateFavoriteOffer(state.offers, updatedOffer);
+      state.nearbyOffers = updateFavoriteOffer(
+        state.nearbyOffers,
+        updatedOffer
+      );
+
+      if (state.offer?.id === updatedOffer.id) {
+        state.offer = updatedOffer;
+      }
+
+      if (updatedOffer.isFavorite) {
+        const exists = state.favoriteOffers.some(
+          (offer) => offer.id === updatedOffer.id
+        );
+
+        if (!exists) {
+          state.favoriteOffers.push(updatedOffer);
+        }
+      } else {
+        state.favoriteOffers = state.favoriteOffers.filter(
+          (offer) => offer.id !== updatedOffer.id
+        );
+      }
     })
 
     .addCase(fetchOffer.pending, (state) => {

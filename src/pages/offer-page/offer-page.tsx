@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
 import CommentForm from '../../components/comment-form/comment-form';
@@ -13,7 +13,8 @@ import { RootState, AppDispatch } from '../../store';
 import {
   fetchOffer,
   fetchNearbyOffers,
-  fetchReviews
+  fetchReviews,
+  changeFavoriteStatus
 } from '../../store/action';
 import { AuthorizationStatus } from '../../types/authorization-status';
 import { Offer } from '../../types/offer';
@@ -21,6 +22,7 @@ import { Offer } from '../../types/offer';
 const OfferPage = () => {
   const { id } = useParams();
   const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
 
   const offer = useSelector((state: RootState) => state.data.offer);
   const offerStatus = useSelector((state: RootState) => state.data.offerStatus);
@@ -42,6 +44,22 @@ const OfferPage = () => {
       dispatch(fetchReviews(id));
     }
   }, [dispatch, id]);
+
+  const handleFavoriteButtonClick = () => {
+    if (!offer) {
+      return;
+    }
+
+    if (authorizationStatus !== AuthorizationStatus.Auth) {
+      navigate('/login');
+      return;
+    }
+
+    dispatch(changeFavoriteStatus({
+      offerId: offer.id,
+      status: offer.isFavorite ? 0 : 1
+    }));
+  };
 
   if (offerNotFound) {
     return <Navigate to="/404" replace />;
@@ -76,7 +94,22 @@ const OfferPage = () => {
         <div className="page__offer">
           <section className="offer">
             <div className="offer__container container">
-              <h1 className="offer__name">{offer.title}</h1>
+              <div className="offer__name-wrapper">
+                <h1 className="offer__name">{offer.title}</h1>
+
+                <button
+                  className={`offer__bookmark-button button${offer.isFavorite ? ' offer__bookmark-button--active' : ''}`}
+                  type="button"
+                  onClick={handleFavoriteButtonClick}
+                >
+                  <svg className="offer__bookmark-icon" width="31" height="33">
+                    <use xlinkHref="#icon-bookmark"></use>
+                  </svg>
+                  <span className="visually-hidden">
+                    {offer.isFavorite ? 'In bookmarks' : 'To bookmarks'}
+                  </span>
+                </button>
+              </div>
 
               <p className="offer__price">
                 <b>{String.fromCharCode(8364)}{offer.price}</b> / night
