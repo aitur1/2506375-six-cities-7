@@ -1,4 +1,3 @@
-
 interface MainEmptyPageProps {
   cityName: string;
 }

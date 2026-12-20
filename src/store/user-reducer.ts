@@ -1,4 +1,3 @@
-
 import { createReducer } from '@reduxjs/toolkit';
 
 import { checkAuth, login, logout } from './action';
