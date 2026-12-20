@@ -5,6 +5,9 @@ import { City } from '../types/city';
 import { Offer } from '../types/offer';
 import { AuthData, AuthInfo } from '../types/auth-info';
 
+import { Review, ReviewSendingData } from '../types/review';
+import { ApiResponse } from '../types/api-response';
+
 const AUTH_TOKEN_KEY = 'six-cities-token';
 
 export const changeCity = createAction<City>('changeCity');
@@ -81,5 +84,72 @@ export const logout = createAsyncThunk<
   async (_arg, { extra: api }) => {
     await api.delete('/logout');
     localStorage.removeItem(AUTH_TOKEN_KEY);
+  }
+);
+
+export const fetchOffer = createAsyncThunk<
+  Offer,
+  string,
+  {
+    extra: AxiosInstance;
+  }
+>(
+  'data/fetchOffer',
+  async (offerId, { extra: api }) => {
+    const { data } = await api.get<Offer>(`/offers/${offerId}`);
+
+    return data;
+  }
+);
+
+export const fetchNearbyOffers = createAsyncThunk<
+  Offer[],
+  string,
+  {
+    extra: AxiosInstance;
+  }
+>(
+  'data/fetchNearbyOffers',
+  async (offerId, { extra: api }) => {
+    const { data } = await api.get<Offer[] | ApiResponse<Offer[]>>(
+      `/offers/${offerId}/nearby`
+    );
+
+    return Array.isArray(data) ? data : data.value ?? [];
+  }
+);
+
+export const fetchReviews = createAsyncThunk<
+  Review[],
+  string,
+  {
+    extra: AxiosInstance;
+  }
+>(
+  'data/fetchReviews',
+  async (offerId, { extra: api }) => {
+    const { data } = await api.get<Review[] | ApiResponse<Review[]>>(
+      `/comments/${offerId}`
+    );
+
+    return Array.isArray(data) ? data : data.value ?? [];
+  }
+);
+
+export const sendReview = createAsyncThunk<
+  Review,
+  ReviewSendingData,
+  {
+    extra: AxiosInstance;
+  }
+>(
+  'data/sendReview',
+  async ({ offerId, comment, rating }, { extra: api }) => {
+    const { data } = await api.post<Review>(
+      `/comments/${offerId}`,
+      { comment, rating }
+    );
+
+    return data;
   }
 );

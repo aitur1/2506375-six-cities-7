@@ -1,27 +1,53 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+
+import { useEffect, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 
 import CommentForm from '../../components/comment-form/comment-form';
 import ReviewsList from '../../components/reviews-list/reviews-list';
 import Map from '../../components/map/map';
 import OffersList from '../../components/offers-list/offers-list';
-
-import { Offer } from '../../types/offer';
-import reviews from '../../mocks/reviews';
 import Spinner from '../../components/spinner/spinner';
 
-interface OfferPageProps {
-  offers: Offer[];
-  status: 'idle' | 'loading' | 'succeeded' | 'failed';
-}
+import { RootState, AppDispatch } from '../../store';
+import {
+  fetchOffer,
+  fetchNearbyOffers,
+  fetchReviews
+} from '../../store/action';
+import { AuthorizationStatus } from '../../types/authorization-status';
+import { Offer } from '../../types/offer';
 
-const OfferPage = ({ offers, status }: OfferPageProps) => {
+const OfferPage = () => {
   const { id } = useParams();
+  const dispatch = useDispatch<AppDispatch>();
+
+  const offer = useSelector((state: RootState) => state.data.offer);
+  const offerStatus = useSelector((state: RootState) => state.data.offerStatus);
+  const offerNotFound = useSelector((state: RootState) => state.data.offerNotFound);
+  const nearbyOffers = useSelector((state: RootState) => state.data.nearbyOffers);
+  const reviews = useSelector((state: RootState) => state.data.reviews);
+  const reviewsStatus = useSelector((state: RootState) => state.data.reviewsStatus);
+
+  const authorizationStatus = useSelector(
+    (state: RootState) => state.user.authorizationStatus
+  );
+
   const [activeOffer, setActiveOffer] = useState<Offer | null>(null);
 
-  const offer = offers.find((item) => item.id === id);
+  useEffect(() => {
+    if (id) {
+      dispatch(fetchOffer(id));
+      dispatch(fetchNearbyOffers(id));
+      dispatch(fetchReviews(id));
+    }
+  }, [dispatch, id]);
 
-  if (status === 'idle' || status === 'loading') {
+  if (offerNotFound) {
+    return <Navigate to="/404" replace />;
+  }
+
+  if (offerStatus === 'idle' || offerStatus === 'loading') {
     return (
       <div className="page">
         <main className="page__main">
@@ -31,25 +57,18 @@ const OfferPage = ({ offers, status }: OfferPageProps) => {
     );
   }
 
-  if (!offer) {
+  if (offerStatus === 'failed' || !offer) {
     return (
       <div className="page">
         <main className="page__main">
           <div className="container">
-            <h1>Offer not found</h1>
-            <Link to="/">Back to main page</Link>
+            <h1>Не удалось загрузить предложение</h1>
+            <Link to="/">Вернуться на главную</Link>
           </div>
         </main>
       </div>
     );
   }
-
-  const nearbyOffers = offers
-    .filter((item) =>
-      item.id !== offer.id &&
-      item.city.name === offer.city.name
-    )
-    .slice(0, 3);
 
   return (
     <div className="page">
@@ -79,9 +98,15 @@ const OfferPage = ({ offers, status }: OfferPageProps) => {
                   </span>
                 </h2>
 
-                <ReviewsList reviews={reviews} />
+                {reviewsStatus === 'loading' ? (
+                  <Spinner />
+                ) : (
+                  <ReviewsList reviews={reviews} />
+                )}
 
-                <CommentForm />
+                {authorizationStatus === AuthorizationStatus.Auth && (
+                  <CommentForm offerId={offer.id} />
+                )}
               </section>
             </div>
 

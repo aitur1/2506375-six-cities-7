@@ -1,14 +1,53 @@
-import { useState } from 'react';
 
-const CommentForm = () => {
+import { useState, FormEvent } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+
+import { AppDispatch, RootState } from '../../store';
+import { sendReview } from '../../store/action';
+
+interface CommentFormProps {
+  offerId: string;
+}
+
+const CommentForm = ({ offerId }: CommentFormProps) => {
+  const dispatch = useDispatch<AppDispatch>();
+  const isReviewSending = useSelector(
+    (state: RootState) => state.data.isReviewSending
+  );
+
   const [rating, setRating] = useState('');
   const [review, setReview] = useState('');
 
-  const handleSubmit = (evt: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
+
+    if (
+      rating === '' ||
+      review.length < 50 ||
+      review.length > 300 ||
+      isReviewSending
+    ) {
+      return;
+    }
+
+    dispatch(sendReview({
+      offerId,
+      comment: review,
+      rating: Number(rating)
+    }))
+      .unwrap()
+      .then(() => {
+        setRating('');
+        setReview('');
+      })
+      .catch(() => undefined);
   };
 
-  const isSubmitDisabled = rating === '' || review.length < 50;
+  const isSubmitDisabled =
+    rating === '' ||
+    review.length < 50 ||
+    review.length > 300 ||
+    isReviewSending;
 
   return (
     <form
@@ -32,6 +71,7 @@ const CommentForm = () => {
               type="radio"
               checked={rating === String(value)}
               onChange={(evt) => setRating(evt.target.value)}
+              disabled={isReviewSending}
             />
 
             <label
@@ -54,6 +94,9 @@ const CommentForm = () => {
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={review}
         onChange={(evt) => setReview(evt.target.value)}
+        minLength={50}
+        maxLength={300}
+        disabled={isReviewSending}
       />
 
       <div className="reviews__button-wrapper">
@@ -69,7 +112,7 @@ const CommentForm = () => {
           type="submit"
           disabled={isSubmitDisabled}
         >
-          Submit
+          {isReviewSending ? 'Sending...' : 'Submit'}
         </button>
       </div>
     </form>
