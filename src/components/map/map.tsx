@@ -11,13 +11,13 @@ interface MapProps {
   city: City;
 }
 
-const defaultIcon = L.icon({
+const DEFAULT_ICON = L.icon({
   iconUrl: '/img/pin.svg',
   iconSize: [27, 39],
   iconAnchor: [13, 39]
 });
 
-const activeIcon = L.icon({
+const ACTIVE_ICON = L.icon({
   iconUrl: '/img/pin-active.svg',
   iconSize: [27, 39],
   iconAnchor: [13, 39]
@@ -75,7 +75,7 @@ const Map = ({ offers, activeOffer, city }: MapProps) => {
           offer.location.longitude
         ],
         {
-          icon: defaultIcon
+          icon: DEFAULT_ICON
         }
       );
 
@@ -87,7 +87,7 @@ const Map = ({ offers, activeOffer, city }: MapProps) => {
   useEffect(() => {
     markersRef.current.forEach((marker, offerId) => {
       marker.setIcon(
-        activeOffer?.id === offerId ? activeIcon : defaultIcon
+        activeOffer?.id === offerId ? ACTIVE_ICON : DEFAULT_ICON
       );
     });
   }, [activeOffer, offers]);

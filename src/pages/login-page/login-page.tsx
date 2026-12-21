@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { ChangeEvent, FormEvent, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -33,9 +33,7 @@ const LoginPage = () => {
     return <Navigate to="/" replace />;
   }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
+  const handleLogin = async () => {
     setError('');
     setIsSubmitting(true);
 
@@ -47,6 +45,19 @@ const LoginPage = () => {
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void handleLogin();
+  };
+
+  const handleEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setEmail(event.target.value);
+  };
+
+  const handlePasswordChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setPassword(event.target.value);
   };
 
   const handleRandomCityClick = () => {
@@ -81,9 +92,7 @@ const LoginPage = () => {
 
             <form
               className="login__form"
-              onSubmit={(event) => {
-                void handleSubmit(event);
-              }}
+              onSubmit={handleFormSubmit}
             >
               <div className="login__input-wrapper">
                 <label className="visually-hidden" htmlFor="email">
@@ -97,7 +106,7 @@ const LoginPage = () => {
                   name="email"
                   placeholder="Email"
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onChange={handleEmailChange}
                   required
                 />
               </div>
@@ -114,16 +123,14 @@ const LoginPage = () => {
                   name="password"
                   placeholder="Password"
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={handlePasswordChange}
                   required
                   pattern="(?=.*[A-Za-z])(?=.*[0-9]).+"
                   title="Password must contain at least one letter and one number"
                 />
               </div>
 
-              {error && (
-                <p role="alert">{error}</p>
-              )}
+              {error && <p role="alert">{error}</p>}
 
               <button
                 className="login__submit form__submit button"

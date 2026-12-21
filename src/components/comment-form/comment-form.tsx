@@ -1,8 +1,11 @@
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, ChangeEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { AppDispatch, RootState } from '../../store';
 import { sendReview } from '../../store/action';
+
+const MIN_REVIEW_LENGTH = 50;
+const MAX_REVIEW_LENGTH = 250;
 
 interface CommentFormProps {
   offerId: string;
@@ -18,13 +21,13 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
   const [review, setReview] = useState('');
   const [error, setError] = useState('');
 
-  const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
 
     if (
       rating === '' ||
-      review.length < 50 ||
-      review.length > 250 ||
+      review.length < MIN_REVIEW_LENGTH ||
+      review.length > MAX_REVIEW_LENGTH ||
       isReviewSending
     ) {
       return;
@@ -47,10 +50,18 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
       });
   };
 
+  const handleRatingChange = (evt: ChangeEvent<HTMLInputElement>) => {
+    setRating(evt.target.value);
+  };
+
+  const handleReviewChange = (evt: ChangeEvent<HTMLTextAreaElement>) => {
+    setReview(evt.target.value);
+  };
+
   const isSubmitDisabled =
     rating === '' ||
-    review.length < 50 ||
-    review.length > 250 ||
+    review.length < MIN_REVIEW_LENGTH ||
+    review.length > MAX_REVIEW_LENGTH ||
     isReviewSending;
 
   return (
@@ -58,7 +69,7 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
       className="reviews__form form"
       action="#"
       method="post"
-      onSubmit={handleSubmit}
+      onSubmit={handleFormSubmit}
     >
       <label className="reviews__label form__label" htmlFor="review">
         Your review
@@ -80,7 +91,7 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
               id={`${value}-stars`}
               type="radio"
               checked={rating === String(value)}
-              onChange={(evt) => setRating(evt.target.value)}
+              onChange={handleRatingChange}
               disabled={isReviewSending}
             />
 
@@ -103,8 +114,8 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
         name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={review}
-        onChange={(evt) => setReview(evt.target.value)}
-        minLength={50}
+        onChange={handleReviewChange}
+        minLength={MIN_REVIEW_LENGTH}
         disabled={isReviewSending}
       />
 
@@ -113,7 +124,7 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
           To submit review please make sure to set{' '}
           <span className="reviews__star">rating</span> and describe your stay
           with at least{' '}
-          <b className="reviews__text-amount">50 characters</b>.
+          <b className="reviews__text-amount">{MIN_REVIEW_LENGTH} characters</b>.
         </p>
 
         {error && <p role="alert">{error}</p>}

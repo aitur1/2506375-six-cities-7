@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import { MAX_NEARBY_OFFERS, MAX_OFFER_IMAGES, RATING_MULTIPLIER, FAVORITE_STATUS } from '../../const';
 
 import CommentForm from '../../components/comment-form/comment-form';
 import ReviewsList from '../../components/reviews-list/reviews-list';
@@ -44,9 +45,15 @@ const OfferPage = () => {
 
   useEffect(() => {
     if (id) {
-      dispatch(fetchOffer(id));
-      dispatch(fetchNearbyOffers(id));
-      dispatch(fetchReviews(id));
+      const offerRequest = dispatch(fetchOffer(id));
+      const nearbyOffersRequest = dispatch(fetchNearbyOffers(id));
+      const reviewsRequest = dispatch(fetchReviews(id));
+
+      return () => {
+        offerRequest.abort();
+        nearbyOffersRequest.abort();
+        reviewsRequest.abort();
+      };
     }
   }, [dispatch, id]);
 
@@ -62,7 +69,7 @@ const OfferPage = () => {
 
     dispatch(changeFavoriteStatus({
       offerId: offer.id,
-      status: offer.isFavorite ? 0 : 1
+      status: offer.isFavorite ? FAVORITE_STATUS.REMOVE : FAVORITE_STATUS.ADD
     }));
   };
 
@@ -98,8 +105,8 @@ const OfferPage = () => {
     );
   }
 
-  const images = (offer.images?.length ? offer.images : [offer.previewImage]).slice(0, 6);
-  const mapOffers = [offer, ...nearbyOffers.slice(0, 3)];
+  const images = (offer.images?.length ? offer.images : [offer.previewImage]).slice(0, MAX_OFFER_IMAGES);
+  const mapOffers = [offer, ...nearbyOffers.slice(0, MAX_NEARBY_OFFERS)];
 
   return (
     <div className="page">
@@ -205,7 +212,7 @@ const OfferPage = () => {
 
                 <div className="offer__rating rating">
                   <div className="offer__stars rating__stars">
-                    <span style={{ width: `${Math.round(offer.rating) * 20}%` }} />
+                    <span style={{ width: `${Math.round(offer.rating) * RATING_MULTIPLIER}%` }} />
                   </div>
                   <span className="offer__rating-value rating__value">
                     {offer.rating.toFixed(1)}
@@ -317,7 +324,7 @@ const OfferPage = () => {
 
               <div className="near-places__list places__list">
                 <OffersList
-                  offers={nearbyOffers.slice(0, 3)}
+                  offers={nearbyOffers.slice(0, MAX_NEARBY_OFFERS)}
                   isNearby
                 />
               </div>
