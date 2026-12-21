@@ -144,7 +144,7 @@ describe('CommentForm', () => {
     });
   });
 
-  it('should enable form again after failed submission', async () => {
+  it('should show error and enable form after failed submission', async () => {
     mockAdapter.onPost('/comments/offer-1').reply(400);
 
     renderCommentForm();
@@ -157,8 +157,11 @@ describe('CommentForm', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
 
-    await waitFor(() => {
-      expect(screen.getByRole('button', { name: 'Submit' })).toBeEnabled();
-    });
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Failed to send review. Please try again.'
+    );
+
+    expect(screen.getByRole('button', { name: 'Submit' })).toBeEnabled();
+    expect(screen.getByRole('textbox')).toHaveValue(mockComment);
   });
 });

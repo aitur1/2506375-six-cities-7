@@ -16,6 +16,7 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
 
   const [rating, setRating] = useState('');
   const [review, setReview] = useState('');
+  const [error, setError] = useState('');
 
   const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
@@ -29,6 +30,8 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
       return;
     }
 
+    setError('');
+
     dispatch(sendReview({
       offerId,
       comment: review,
@@ -39,7 +42,9 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
         setRating('');
         setReview('');
       })
-      .catch(() => undefined);
+      .catch(() => {
+        setError('Failed to send review. Please try again.');
+      });
   };
 
   const isSubmitDisabled =
@@ -105,6 +110,8 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
           with at least{' '}
           <b className="reviews__text-amount">50 characters</b>.
         </p>
+
+        {error && <p role="alert">{error}</p>}
 
         <button
           className="reviews__submit form__submit button"
