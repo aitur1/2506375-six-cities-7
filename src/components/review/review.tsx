@@ -1,4 +1,4 @@
-﻿import { Review as ReviewType } from '../../types/review';
+import { Review as ReviewType } from '../../types/review';
 
 interface ReviewProps {
   review: ReviewType;
@@ -7,7 +7,7 @@ interface ReviewProps {
 const Review = ({ review }: ReviewProps) => {
   const reviewDate = new Date(review.date);
 
-  const formattedDate = reviewDate.toLocaleDateString('ru-RU', {
+  const formattedDate = reviewDate.toLocaleDateString('en-US', {
     month: 'long',
     year: 'numeric'
   });

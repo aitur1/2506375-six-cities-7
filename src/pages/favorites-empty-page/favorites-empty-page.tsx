@@ -35,7 +35,7 @@ const FavoritesEmptyPage = () => {
             <nav className="header__nav">
               <ul className="header__nav-list">
                 <li className="header__nav-item">
-                  <Link className="header__nav-link" to="/favorites">
+                  <Link className="header__nav-link header__nav-link--profile" to="/favorites">
                     <div className="header__avatar-wrapper user__avatar-wrapper">
                       {userInfo?.avatarUrl && (
                         <img

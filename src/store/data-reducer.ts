@@ -83,26 +83,6 @@ const dataReducer = createReducer(initialState, (builder) => {
     .addCase(fetchFavoriteOffers.fulfilled, (state, action) => {
       state.favoriteOffers = action.payload;
       state.favoriteOffersStatus = 'succeeded';
-
-      state.offers = state.offers.map((offer) => ({
-        ...offer,
-        isFavorite: action.payload.some(
-          (favoriteOffer) => favoriteOffer.id === offer.id
-        )
-      }));
-
-      if (state.offer) {
-        state.offer.isFavorite = action.payload.some(
-          (favoriteOffer) => favoriteOffer.id === state.offer?.id
-        );
-      }
-
-      state.nearbyOffers = state.nearbyOffers.map((offer) => ({
-        ...offer,
-        isFavorite: action.payload.some(
-          (favoriteOffer) => favoriteOffer.id === offer.id
-        )
-      }));
     })
     .addCase(fetchFavoriteOffers.rejected, (state) => {
       state.favoriteOffersStatus = 'failed';

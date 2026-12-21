@@ -113,7 +113,7 @@ const MainPage = () => {
     userNavigation = (
       <>
         <li className="header__nav-item">
-          <Link className="header__nav-link" to="/favorites">
+          <Link className="header__nav-link header__nav-link--profile" to="/favorites">
             <div className="header__avatar-wrapper user__avatar-wrapper">
               <img
                 className="user__avatar"
@@ -146,7 +146,7 @@ const MainPage = () => {
   } else if (authorizationStatus === AuthorizationStatus.NoAuth) {
     userNavigation = (
       <li className="header__nav-item">
-        <Link className="header__nav-link header__login" to="/login">
+        <Link className="header__nav-link header__nav-link--profile header__login" to="/login">
           Sign in
         </Link>
       </li>
@@ -181,8 +181,7 @@ const MainPage = () => {
           </div>
         </div>
       </header>
-
-      <main className="page__main page__main--index">
+      <main className={`page__main page__main--index${status === 'succeeded' && offers.length === 0 ? ' page__main--index-empty' : ''}`}>
         <h1 className="visually-hidden">Cities</h1>
 
         <div className="tabs">
@@ -201,7 +200,7 @@ const MainPage = () => {
               <section className="cities__places places">
                 {status === 'succeeded' && (
                   <b className="places__found">
-                    {offers.length} places to stay in {city.name}
+                    {offers.length} {offers.length === 1 ? 'place' : 'places'} to stay in {city.name}
                   </b>
                 )}
 

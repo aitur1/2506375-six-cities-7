@@ -13,7 +13,8 @@ import {
   fetchOffer,
   fetchNearbyOffers,
   fetchReviews,
-  changeFavoriteStatus
+  changeFavoriteStatus,
+  logout
 } from '../../store/action';
 import { AuthorizationStatus } from '../../types/authorization-status';
 
@@ -31,6 +32,14 @@ const OfferPage = () => {
 
   const authorizationStatus = useSelector(
     (state: RootState) => state.user.authorizationStatus
+  );
+
+  const userInfo = useSelector(
+    (state: RootState) => state.user.userInfo
+  );
+
+  const favoriteOffersCount = useSelector(
+    (state: RootState) => state.data.favoriteOffers.length
   );
 
   useEffect(() => {
@@ -55,6 +64,10 @@ const OfferPage = () => {
       offerId: offer.id,
       status: offer.isFavorite ? 0 : 1
     }));
+  };
+
+  const handleLogout = () => {
+    dispatch(logout());
   };
 
   if (offerNotFound) {
@@ -90,6 +103,64 @@ const OfferPage = () => {
 
   return (
     <div className="page">
+      <header className="header">
+        <div className="container">
+          <div className="header__wrapper">
+            <div className="header__left">
+              <Link className="header__logo-link" to="/">
+                <img
+                  className="header__logo"
+                  src="/img/logo.svg"
+                  alt="6 cities logo"
+                  width="81"
+                  height="41"
+                />
+              </Link>
+            </div>
+
+            <nav className="header__nav">
+              <ul className="header__nav-list">
+                {authorizationStatus === AuthorizationStatus.Auth && userInfo && (
+                  <>
+                    <li className="header__nav-item">
+                      <Link className="header__nav-link header__nav-link--profile" to="/favorites">
+                        <div className="header__avatar-wrapper user__avatar-wrapper">
+                          <img
+                            className="user__avatar"
+                            src={userInfo.avatarUrl}
+                            alt="User avatar"
+                            width="20"
+                            height="20"
+                          />
+                        </div>
+                        <span className="header__user-name">{userInfo.email}</span>
+                        <span className="header__favorite-count">{favoriteOffersCount}</span>
+                      </Link>
+                    </li>
+                    <li className="header__nav-item">
+                      <button
+                        className="header__nav-link header__signout button"
+                        type="button"
+                        onClick={handleLogout}
+                      >
+                        Sign out
+                      </button>
+                    </li>
+                  </>
+                )}
+
+                {authorizationStatus === AuthorizationStatus.NoAuth && (
+                  <li className="header__nav-item">
+                    <Link className="header__nav-link header__nav-link--profile header__login" to="/login">
+                      Sign in
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </header>
       <main className="page__main page__main--offer">
         <div className="page__offer">
           <section className="offer">
@@ -158,7 +229,8 @@ const OfferPage = () => {
                 </ul>
 
                 <p className="offer__price">
-                  <b>{String.fromCharCode(8364)}{offer.price}</b> / night
+                  <b className="offer__price-value">{String.fromCharCode(8364)}{offer.price}</b>
+                  <span className="offer__price-text"> / night</span>
                 </p>
 
                 {offer.goods && offer.goods.length > 0 && (

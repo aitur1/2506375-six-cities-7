@@ -86,7 +86,7 @@ const OfferCard = ({
         <div className="place-card__price-wrapper">
           <div className="place-card__price">
             <b className="place-card__price-value">
-              €{offer.price}
+              {String.fromCharCode(8364)}{offer.price}
             </b>
             <span className="place-card__price-text">
               &#47;&nbsp;night
@@ -109,7 +109,7 @@ const OfferCard = ({
 
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{ width: `${offer.rating * 20}%` }}></span>
+            <span style={{ width: `${Math.round(offer.rating) * 20}%` }}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>

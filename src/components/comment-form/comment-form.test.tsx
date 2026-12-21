@@ -87,7 +87,7 @@ describe('CommentForm', () => {
   it('should disable submit button when comment is shorter than 50 characters', () => {
     renderCommentForm();
 
-    fireEvent.click(screen.getByTitle('5 stars'));
+    fireEvent.click(screen.getByTitle('perfect'));
 
     fireEvent.change(screen.getByRole('textbox'), {
       target: { value: 'Too short comment' }
@@ -103,7 +103,7 @@ describe('CommentForm', () => {
 
     const { store } = renderCommentForm();
 
-    fireEvent.click(screen.getByTitle('5 stars'));
+    fireEvent.click(screen.getByTitle('perfect'));
 
     fireEvent.change(screen.getByRole('textbox'), {
       target: { value: mockComment }
@@ -149,7 +149,7 @@ describe('CommentForm', () => {
 
     renderCommentForm();
 
-    fireEvent.click(screen.getByTitle('5 stars'));
+    fireEvent.click(screen.getByTitle('perfect'));
 
     fireEvent.change(screen.getByRole('textbox'), {
       target: { value: mockComment }

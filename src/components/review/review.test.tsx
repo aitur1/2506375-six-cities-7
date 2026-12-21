@@ -36,7 +36,7 @@ describe('Review', () => {
   it('should display formatted review date', () => {
     render(<Review review={mockReview} />);
 
-    const timeElement = screen.getByText('декабрь 2026 г.');
+    const timeElement = screen.getByText('December 2026');
 
     expect(timeElement).toBeInTheDocument();
     expect(timeElement).toHaveAttribute('datetime', mockReview.date);

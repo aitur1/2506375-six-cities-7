@@ -24,7 +24,7 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
     if (
       rating === '' ||
       review.length < 50 ||
-      review.length > 300 ||
+      review.length > 250 ||
       isReviewSending
     ) {
       return;
@@ -50,7 +50,7 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
   const isSubmitDisabled =
     rating === '' ||
     review.length < 50 ||
-    review.length > 300 ||
+    review.length > 250 ||
     isReviewSending;
 
   return (
@@ -65,7 +65,13 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
       </label>
 
       <div className="reviews__rating-form form__rating">
-        {[5, 4, 3, 2, 1].map((value) => (
+        {[
+          { value: 5, title: 'perfect' },
+          { value: 4, title: 'good' },
+          { value: 3, title: 'not bad' },
+          { value: 2, title: 'badly' },
+          { value: 1, title: 'terribly' }
+        ].map(({ value, title }) => (
           <div key={value}>
             <input
               className="form__rating-input visually-hidden"
@@ -81,7 +87,7 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
             <label
               htmlFor={`${value}-stars`}
               className="reviews__rating-label form__rating-label"
-              title={`${value} stars`}
+              title={title}
             >
               <svg className="form__star-image" width="37" height="33">
                 <use xlinkHref="#icon-star"></use>
@@ -99,7 +105,6 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
         value={review}
         onChange={(evt) => setReview(evt.target.value)}
         minLength={50}
-        maxLength={300}
         disabled={isReviewSending}
       />
 
