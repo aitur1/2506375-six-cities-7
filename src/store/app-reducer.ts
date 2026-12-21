@@ -1,6 +1,4 @@
-
 import { createReducer } from '@reduxjs/toolkit';
-
 import { changeCity } from './action';
 import cities from '../mocks/cities';
 

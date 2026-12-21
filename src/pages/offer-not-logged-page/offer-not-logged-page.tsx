@@ -1,4 +1,3 @@
-
 const OfferNotLoggedPage = () => (
   <div>
     <h1>Offer Not Logged Page</h1>
