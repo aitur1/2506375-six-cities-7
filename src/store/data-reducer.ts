@@ -1,4 +1,5 @@
 import { createReducer } from '@reduxjs/toolkit';
+import { RequestStatus } from '../types/request-status';
 
 import {
   fetchOffers,
@@ -16,20 +17,20 @@ import { Review } from '../types/review';
 
 interface DataState {
   offers: Offer[];
-  status: 'idle' | 'loading' | 'succeeded' | 'failed';
+  status: RequestStatus;
 
   favoriteOffers: Offer[];
-  favoriteOffersStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
+  favoriteOffersStatus: RequestStatus;
 
   offer: Offer | null;
-  offerStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
+  offerStatus: RequestStatus;
   offerNotFound: boolean;
 
   nearbyOffers: Offer[];
-  nearbyOffersStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
+  nearbyOffersStatus: RequestStatus;
 
   reviews: Review[];
-  reviewsStatus: 'idle' | 'loading' | 'succeeded' | 'failed';
+  reviewsStatus: RequestStatus;
 
   isReviewSending: boolean;
 }
@@ -83,26 +84,6 @@ const dataReducer = createReducer(initialState, (builder) => {
     .addCase(fetchFavoriteOffers.fulfilled, (state, action) => {
       state.favoriteOffers = action.payload;
       state.favoriteOffersStatus = 'succeeded';
-
-      state.offers = state.offers.map((offer) => ({
-        ...offer,
-        isFavorite: action.payload.some(
-          (favoriteOffer) => favoriteOffer.id === offer.id
-        )
-      }));
-
-      if (state.offer) {
-        state.offer.isFavorite = action.payload.some(
-          (favoriteOffer) => favoriteOffer.id === state.offer?.id
-        );
-      }
-
-      state.nearbyOffers = state.nearbyOffers.map((offer) => ({
-        ...offer,
-        isFavorite: action.payload.some(
-          (favoriteOffer) => favoriteOffer.id === offer.id
-        )
-      }));
     })
     .addCase(fetchFavoriteOffers.rejected, (state) => {
       state.favoriteOffersStatus = 'failed';

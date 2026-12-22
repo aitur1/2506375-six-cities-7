@@ -1,4 +1,4 @@
-﻿import { memo } from 'react';
+import { memo } from 'react';
 
 import OfferCard from '../offer-card/offer-card';
 import { Offer } from '../../types/offer';
@@ -29,4 +29,6 @@ const OffersList = ({
   </>
 );
 
-export default memo(OffersList);
+const MemoizedOffersList = memo(OffersList);
+
+export default MemoizedOffersList;

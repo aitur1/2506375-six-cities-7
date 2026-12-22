@@ -1,11 +1,12 @@
-import { FormEvent, useState } from 'react';
+import { ChangeEvent, FormEvent, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { AppDispatch, RootState } from '../../store';
-import { login } from '../../store/action';
+import { changeCity, login } from '../../store/action';
 import { AuthorizationStatus } from '../../types/authorization-status';
 import Spinner from '../../components/spinner/spinner';
+import cities from '../../mocks/cities';
 
 const LoginPage = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -20,6 +21,10 @@ const LoginPage = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  const [randomCity] = useState(
+    () => cities[Math.floor(Math.random() * cities.length)]
+  );
+
   if (authorizationStatus === AuthorizationStatus.Unknown) {
     return <Spinner />;
   }
@@ -28,9 +33,7 @@ const LoginPage = () => {
     return <Navigate to="/" replace />;
   }
 
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
+  const handleLogin = async () => {
     setError('');
     setIsSubmitting(true);
 
@@ -38,10 +41,28 @@ const LoginPage = () => {
       await dispatch(login({ email, password })).unwrap();
       navigate('/');
     } catch {
-      setError('Не удалось войти. Проверьте email и пароль.');
+      setError('Something went wrong. Please check your email and password.');
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void handleLogin();
+  };
+
+  const handleEmailChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setEmail(event.target.value);
+  };
+
+  const handlePasswordChange = (event: ChangeEvent<HTMLInputElement>) => {
+    setPassword(event.target.value);
+  };
+
+  const handleRandomCityClick = () => {
+    dispatch(changeCity(randomCity));
+    navigate('/');
   };
 
   return (
@@ -71,9 +92,7 @@ const LoginPage = () => {
 
             <form
               className="login__form"
-              onSubmit={(event) => {
-                void handleSubmit(event);
-              }}
+              onSubmit={handleFormSubmit}
             >
               <div className="login__input-wrapper">
                 <label className="visually-hidden" htmlFor="email">
@@ -87,7 +106,7 @@ const LoginPage = () => {
                   name="email"
                   placeholder="Email"
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onChange={handleEmailChange}
                   required
                 />
               </div>
@@ -104,15 +123,14 @@ const LoginPage = () => {
                   name="password"
                   placeholder="Password"
                   value={password}
-                  onChange={(event) => setPassword(event.target.value)}
+                  onChange={handlePasswordChange}
                   required
-                  minLength={3}
+                  pattern="(?=.*[A-Za-z])(?=.*[0-9]).+"
+                  title="Password must contain at least one letter and one number"
                 />
               </div>
 
-              {error && (
-                <p role="alert">{error}</p>
-              )}
+              {error && <p role="alert">{error}</p>}
 
               <button
                 className="login__submit form__submit button"
@@ -126,9 +144,13 @@ const LoginPage = () => {
 
           <div className="locations locations--login">
             <div className="locations__item">
-              <Link className="locations__item-link" to="/">
-                <span>Amsterdam</span>
-              </Link>
+              <button
+                className="locations__item-link button"
+                type="button"
+                onClick={handleRandomCityClick}
+              >
+                <span>{randomCity.name}</span>
+              </button>
             </div>
           </div>
         </div>

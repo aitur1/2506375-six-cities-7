@@ -5,7 +5,8 @@ import OffersList from '../../components/offers-list/offers-list';
 import Spinner from '../../components/spinner/spinner';
 
 import { RootState, AppDispatch } from '../../store';
-import { logout } from '../../store/action';
+import { logout, fetchFavoriteOffers } from '../../store/action';
+import { useEffect } from 'react';
 
 import FavoritesEmptyPage from '../favorites-empty-page/favorites-empty-page';
 
@@ -43,7 +44,11 @@ const FavoritesPage = () => {
     dispatch(logout());
   };
 
-  if (favoriteOffersStatus !== 'loading' && favoriteOffers.length === 0) {
+  useEffect(() => {
+    dispatch(fetchFavoriteOffers());
+  }, [dispatch]);
+
+  if (favoriteOffersStatus === 'succeeded' && favoriteOffers.length === 0) {
     return <FavoritesEmptyPage />;
   }
 
@@ -67,7 +72,7 @@ const FavoritesPage = () => {
             <nav className="header__nav">
               <ul className="header__nav-list">
                 <li className="header__nav-item">
-                  <Link className="header__nav-link" to="/favorites">
+                  <Link className="header__nav-link header__nav-link--profile" to="/favorites">
                     <div className="header__avatar-wrapper user__avatar-wrapper">
                       {userInfo?.avatarUrl && (
                         <img

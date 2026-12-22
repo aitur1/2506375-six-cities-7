@@ -13,8 +13,7 @@ import PrivateRoute from '../private-route/private-route';
 import { RootState, AppDispatch } from '../../store';
 import {
   checkAuth,
-  fetchOffers,
-  fetchFavoriteOffers
+  fetchOffers
 } from '../../store/action';
 import { AuthorizationStatus } from '../../types/authorization-status';
 
@@ -29,12 +28,6 @@ const App = () => {
     dispatch(checkAuth());
     dispatch(fetchOffers());
   }, [dispatch]);
-
-  useEffect(() => {
-    if (authorizationStatus === AuthorizationStatus.Auth) {
-      dispatch(fetchFavoriteOffers());
-    }
-  }, [authorizationStatus, dispatch]);
 
   return (
     <BrowserRouter>

@@ -1,4 +1,5 @@
-﻿import { Review as ReviewType } from '../../types/review';
+import { Review as ReviewType } from '../../types/review';
+import { RATING_MULTIPLIER } from '../../const';
 
 interface ReviewProps {
   review: ReviewType;
@@ -7,7 +8,7 @@ interface ReviewProps {
 const Review = ({ review }: ReviewProps) => {
   const reviewDate = new Date(review.date);
 
-  const formattedDate = reviewDate.toLocaleDateString('ru-RU', {
+  const formattedDate = reviewDate.toLocaleDateString('en-US', {
     month: 'long',
     year: 'numeric'
   });
@@ -33,7 +34,7 @@ const Review = ({ review }: ReviewProps) => {
       <div className="reviews__info">
         <div className="reviews__rating rating">
           <div className="reviews__stars rating__stars">
-            <span style={{ width: `${review.rating * 20}%` }} />
+            <span style={{ width: `${review.rating * RATING_MULTIPLIER}%` }} />
             <span className="visually-hidden">
               Оценка: {review.rating} из 5
             </span>

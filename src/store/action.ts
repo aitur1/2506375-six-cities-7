@@ -6,10 +6,12 @@ import { Offer } from '../types/offer';
 import { AuthData, AuthInfo } from '../types/auth-info';
 import { Review, ReviewSendingData } from '../types/review';
 import { ApiResponse } from '../types/api-response';
+import { RequestStatus } from '../types/request-status';
+import { FAVORITE_STATUS } from '../const';
 
 const AUTH_TOKEN_KEY = 'six-cities-token';
 
-export const changeCity = createAction<City>('changeCity');
+export const changeCity = createAction<City>('app/changeCity');
 
 export const fetchOffers = createAsyncThunk<
   Offer[],
@@ -18,7 +20,7 @@ export const fetchOffers = createAsyncThunk<
     extra: AxiosInstance;
     state: {
       data: {
-        status: 'idle' | 'loading' | 'succeeded' | 'failed';
+        status: RequestStatus;
       };
     };
   }
@@ -54,7 +56,7 @@ export const changeFavoriteStatus = createAsyncThunk<
   Offer,
   {
     offerId: string;
-    status: 0 | 1;
+    status: typeof FAVORITE_STATUS[keyof typeof FAVORITE_STATUS];
   },
   {
     extra: AxiosInstance;
@@ -129,8 +131,10 @@ export const fetchOffer = createAsyncThunk<
   }
 >(
   'data/fetchOffer',
-  async (offerId, { extra: api }) => {
-    const { data } = await api.get<Offer>(`/offers/${offerId}`);
+  async (offerId, { extra: api, signal }) => {
+    const { data } = await api.get<Offer>(`/offers/${offerId}`, {
+      signal
+    });
 
     return data;
   }
@@ -144,9 +148,10 @@ export const fetchNearbyOffers = createAsyncThunk<
   }
 >(
   'data/fetchNearbyOffers',
-  async (offerId, { extra: api }) => {
+  async (offerId, { extra: api, signal }) => {
     const { data } = await api.get<Offer[] | ApiResponse<Offer[]>>(
-      `/offers/${offerId}/nearby`
+      `/offers/${offerId}/nearby`,
+      { signal }
     );
 
     return Array.isArray(data) ? data : data.value ?? [];
@@ -161,9 +166,10 @@ export const fetchReviews = createAsyncThunk<
   }
 >(
   'data/fetchReviews',
-  async (offerId, { extra: api }) => {
+  async (offerId, { extra: api, signal }) => {
     const { data } = await api.get<Review[] | ApiResponse<Review[]>>(
-      `/comments/${offerId}`
+      `/comments/${offerId}`,
+      { signal }
     );
 
     return Array.isArray(data) ? data : data.value ?? [];

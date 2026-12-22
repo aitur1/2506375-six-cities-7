@@ -1,8 +1,11 @@
-import { useState, FormEvent } from 'react';
+import { useState, FormEvent, ChangeEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { AppDispatch, RootState } from '../../store';
 import { sendReview } from '../../store/action';
+
+const MIN_REVIEW_LENGTH = 50;
+const MAX_REVIEW_LENGTH = 250;
 
 interface CommentFormProps {
   offerId: string;
@@ -16,18 +19,21 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
 
   const [rating, setRating] = useState('');
   const [review, setReview] = useState('');
+  const [error, setError] = useState('');
 
-  const handleSubmit = (evt: FormEvent<HTMLFormElement>) => {
+  const handleFormSubmit = (evt: FormEvent<HTMLFormElement>) => {
     evt.preventDefault();
 
     if (
       rating === '' ||
-      review.length < 50 ||
-      review.length > 300 ||
+      review.length < MIN_REVIEW_LENGTH ||
+      review.length > MAX_REVIEW_LENGTH ||
       isReviewSending
     ) {
       return;
     }
+
+    setError('');
 
     dispatch(sendReview({
       offerId,
@@ -39,13 +45,23 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
         setRating('');
         setReview('');
       })
-      .catch(() => undefined);
+      .catch(() => {
+        setError('Failed to send review. Please try again.');
+      });
+  };
+
+  const handleRatingChange = (evt: ChangeEvent<HTMLInputElement>) => {
+    setRating(evt.target.value);
+  };
+
+  const handleReviewChange = (evt: ChangeEvent<HTMLTextAreaElement>) => {
+    setReview(evt.target.value);
   };
 
   const isSubmitDisabled =
     rating === '' ||
-    review.length < 50 ||
-    review.length > 300 ||
+    review.length < MIN_REVIEW_LENGTH ||
+    review.length > MAX_REVIEW_LENGTH ||
     isReviewSending;
 
   return (
@@ -53,14 +69,20 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
       className="reviews__form form"
       action="#"
       method="post"
-      onSubmit={handleSubmit}
+      onSubmit={handleFormSubmit}
     >
       <label className="reviews__label form__label" htmlFor="review">
         Your review
       </label>
 
       <div className="reviews__rating-form form__rating">
-        {[5, 4, 3, 2, 1].map((value) => (
+        {[
+          { value: 5, title: 'perfect' },
+          { value: 4, title: 'good' },
+          { value: 3, title: 'not bad' },
+          { value: 2, title: 'badly' },
+          { value: 1, title: 'terribly' }
+        ].map(({ value, title }) => (
           <div key={value}>
             <input
               className="form__rating-input visually-hidden"
@@ -69,14 +91,14 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
               id={`${value}-stars`}
               type="radio"
               checked={rating === String(value)}
-              onChange={(evt) => setRating(evt.target.value)}
+              onChange={handleRatingChange}
               disabled={isReviewSending}
             />
 
             <label
               htmlFor={`${value}-stars`}
               className="reviews__rating-label form__rating-label"
-              title={`${value} stars`}
+              title={title}
             >
               <svg className="form__star-image" width="37" height="33">
                 <use xlinkHref="#icon-star"></use>
@@ -92,9 +114,8 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
         name="review"
         placeholder="Tell how was your stay, what you like and what can be improved"
         value={review}
-        onChange={(evt) => setReview(evt.target.value)}
-        minLength={50}
-        maxLength={300}
+        onChange={handleReviewChange}
+        minLength={MIN_REVIEW_LENGTH}
         disabled={isReviewSending}
       />
 
@@ -103,8 +124,10 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
           To submit review please make sure to set{' '}
           <span className="reviews__star">rating</span> and describe your stay
           with at least{' '}
-          <b className="reviews__text-amount">50 characters</b>.
+          <b className="reviews__text-amount">{MIN_REVIEW_LENGTH} characters</b>.
         </p>
+
+        {error && <p role="alert">{error}</p>}
 
         <button
           className="reviews__submit form__submit button"

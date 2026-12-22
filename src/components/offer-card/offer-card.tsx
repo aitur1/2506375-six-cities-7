@@ -1,11 +1,11 @@
 import { memo, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-
 import { Offer } from '../../types/offer';
 import { RootState, AppDispatch } from '../../store';
 import { changeFavoriteStatus } from '../../store/action';
 import { AuthorizationStatus } from '../../types/authorization-status';
+import { RATING_MULTIPLIER, FAVORITE_STATUS } from '../../const';
 
 interface OfferCardProps {
   offer: Offer;
@@ -43,7 +43,7 @@ const OfferCard = ({
 
     dispatch(changeFavoriteStatus({
       offerId: offer.id,
-      status: offer.isFavorite ? 0 : 1
+      status: offer.isFavorite ? FAVORITE_STATUS.REMOVE : FAVORITE_STATUS.ADD
     }));
   };
 
@@ -86,7 +86,7 @@ const OfferCard = ({
         <div className="place-card__price-wrapper">
           <div className="place-card__price">
             <b className="place-card__price-value">
-              €{offer.price}
+              {String.fromCharCode(8364)}{offer.price}
             </b>
             <span className="place-card__price-text">
               &#47;&nbsp;night
@@ -109,7 +109,7 @@ const OfferCard = ({
 
         <div className="place-card__rating rating">
           <div className="place-card__stars rating__stars">
-            <span style={{ width: `${offer.rating * 20}%` }}></span>
+            <span style={{ width: `${Math.round(offer.rating) * RATING_MULTIPLIER}%` }}></span>
             <span className="visually-hidden">Rating</span>
           </div>
         </div>
@@ -126,4 +126,6 @@ const OfferCard = ({
   );
 };
 
-export default memo(OfferCard);
+const MemoizedOfferCard = memo(OfferCard);
+
+export default MemoizedOfferCard;

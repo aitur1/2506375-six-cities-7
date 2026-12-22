@@ -26,6 +26,14 @@ const Sorting = ({ currentSort, onSortChange }: SortingProps) => {
     setIsOpened(false);
   };
 
+  const handleSortingToggle = () => {
+    setIsOpened((opened) => !opened);
+  };
+
+  const handleSortingOptionClick = (sort: SortType) => {
+    handleSortClick(sort);
+  };
+
   return (
     <form className="places__sorting" action="#" method="get">
       <span className="places__sorting-caption">Sort by</span>
@@ -33,7 +41,7 @@ const Sorting = ({ currentSort, onSortChange }: SortingProps) => {
       <span
         className="places__sorting-type"
         tabIndex={0}
-        onClick={() => setIsOpened((opened) => !opened)}
+        onClick={handleSortingToggle}
       >
         {currentSort}
 
@@ -56,7 +64,7 @@ const Sorting = ({ currentSort, onSortChange }: SortingProps) => {
             className={`places__option ${currentSort === option ? 'places__option--active' : ''
             }`}
             tabIndex={0}
-            onClick={() => handleSortClick(option)}
+            onClick={() => handleSortingOptionClick(option)}
           >
             {option}
           </li>
