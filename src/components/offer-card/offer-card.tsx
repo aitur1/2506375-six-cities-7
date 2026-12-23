@@ -86,7 +86,7 @@ const OfferCard = ({
         <div className="place-card__price-wrapper">
           <div className="place-card__price">
             <b className="place-card__price-value">
-              {String.fromCharCode(8364)}{offer.price}
+              &euro;{offer.price}
             </b>
             <span className="place-card__price-text">
               &#47;&nbsp;night

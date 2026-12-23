@@ -1,4 +1,5 @@
-import { memo, MouseEvent } from 'react';
+import { memo } from 'react';
+import type { MouseEvent } from 'react';
 
 import { City } from '../../types/city';
 

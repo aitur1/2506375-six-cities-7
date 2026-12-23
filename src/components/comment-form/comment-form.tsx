@@ -1,11 +1,14 @@
-import { useState, FormEvent, ChangeEvent } from 'react';
+import { useState } from 'react';
+import type { FormEvent, ChangeEvent } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
 import { AppDispatch, RootState } from '../../store';
 import { sendReview } from '../../store/action';
-
-const MIN_REVIEW_LENGTH = 50;
-const MAX_REVIEW_LENGTH = 250;
+import {
+  MIN_REVIEW_LENGTH,
+  MAX_REVIEW_LENGTH,
+  REVIEW_RATINGS
+} from '../../const';
 
 interface CommentFormProps {
   offerId: string;
@@ -76,13 +79,7 @@ const CommentForm = ({ offerId }: CommentFormProps) => {
       </label>
 
       <div className="reviews__rating-form form__rating">
-        {[
-          { value: 5, title: 'perfect' },
-          { value: 4, title: 'good' },
-          { value: 3, title: 'not bad' },
-          { value: 2, title: 'badly' },
-          { value: 1, title: 'terribly' }
-        ].map(({ value, title }) => (
+        {REVIEW_RATINGS.map(({ value, title }) => (
           <div key={value}>
             <input
               className="form__rating-input visually-hidden"
